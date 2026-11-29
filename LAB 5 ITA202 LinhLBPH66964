@@ -1,0 +1,242 @@
+# ==========================================
+# BÀI 1: PHÂN LOẠI VỚI K-NEAREST NEIGHBORS (KNN)
+# ==========================================
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Tải tập dữ liệu 'iris' từ sklearn.datasets
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+print("=== 1. TẢI DỮ LIỆU IRIS THÀNH CÔNG ===")
+print(f"Tổng số mẫu: {X.shape[0]}, Số đặc trưng: {X.shape[1]}")
+print(f"Các lớp mục tiêu: {iris.target_names}")
+print("\n" + "=" * 50 + "\n")
+
+# 2. Chia dữ liệu thành tập huấn luyện và tập kiểm tra theo tỉ lệ 7:3 (70% Train, 30% Test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+print("=== 2. CHIA DỮ LIỆU (TỈ LỆ 7:3) ===")
+print(f"Tập huấn luyện (Train - 70%): {X_train.shape[0]} mẫu")
+print(f"Tập kiểm tra (Test - 30%):   {X_test.shape[0]} mẫu")
+print("\n" + "=" * 50 + "\n")
+
+# 3. Khởi tạo và huấn luyện mô hình KNN với n_neighbors=5
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+
+# 4. Dự đoán kết quả trên tập kiểm tra và tính độ chính xác (Accuracy)
+y_pred = knn.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
+
+print("=== 3. KẾT QUẢ DỰ ĐOÁN TRÊN TẬP KIỂM TRA ===")
+print(f"Độ chính xác (Accuracy) với n_neighbors=5: {accuracy:.4f} ({accuracy * 100:.2f}%)")
+
+
+
+# ==========================================
+# BÀI 2: GOM CỤM VỚI K-MEANS (BÀI 5.1)
+# ==========================================
+
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+
+# 1. Tạo tập dữ liệu giả lập gồm 3 cụm dữ liệu bằng make_blobs
+X, y_true = make_blobs(
+    n_samples=300,
+    centers=3,
+    cluster_std=0.8,
+    random_state=42
+)
+
+print("=== 1. TẠO DỮ LIỆU GIẢ LẬP 3 CỤM THÀNH CÔNG ===")
+print(f"Kích thước dữ liệu X: {X.shape}")
+print("\n" + "=" * 50 + "\n")
+
+# 2. Áp dụng thuật toán K-Means để gom dữ liệu thành 3 cụm
+kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
+y_kmeans = kmeans.fit_predict(X)
+centroids = kmeans.cluster_centers_
+
+print("=== 2. KẾT QUẢ GOM CỤM K-MEANS ===")
+print("Tọa độ các tâm cụm (Centroids):")
+print(centroids)
+print(f"Tổng bình phương khoảng cách nội cụm (Inertia): {kmeans.inertia_:.4f}")
+print("\n" + "=" * 50 + "\n")
+
+# 3. Trực quan hóa kết quả gom cụm bằng biểu đồ tán xạ (scatter plot) và hiển thị centroids
+plt.figure(figsize=(8, 6))
+
+# Vẽ các điểm dữ liệu được tô màu theo cụm dự đoán
+plt.scatter(
+    X[:, 0], X[:, 1],
+    c=y_kmeans, cmap='viridis',
+    s=40, alpha=0.8, edgecolors='k', linewidths=0.3,
+    label='Dữ liệu theo cụm (K-Means)'
+)
+
+# Vẽ các tâm cụm (centroids) nổi bật bằng dấu 'X' màu đỏ
+plt.scatter(
+    centroids[:, 0], centroids[:, 1],
+    c='red', s=220, marker='X',
+    edgecolors='white', linewidths=1.5,
+    label='Tâm cụm (Centroids)'
+)
+
+plt.title('Gom cụm với K-Means (3 Cụm - make_blobs)', fontsize=12, fontweight='bold')
+plt.xlabel('Đặc trưng 1 (Feature 1)', fontsize=10)
+plt.ylabel('Đặc trưng 2 (Feature 2)', fontsize=10)
+plt.legend()
+plt.grid(True, linestyle='--', alpha=0.4)
+plt.tight_layout()
+plt.show()
+
+
+
+# ==========================================
+# BÀI 3: PHÂN LOẠI VỚI CÂY QUYẾT ĐỊNH (DECISION TREE)
+# ==========================================
+
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+# 1. Tải lại tập dữ liệu 'iris' và chia Train/Test (7:3) giống Bài 1
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+# Huấn luyện lại KNN (n_neighbors=5) để làm mốc so sánh trực tiếp
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+y_pred_knn = knn.predict(X_test)
+acc_knn = accuracy_score(y_test, y_pred_knn)
+
+# 2. Huấn luyện mô hình Cây quyết định (Decision Tree)
+dt = DecisionTreeClassifier(random_state=42)
+dt.fit(X_train, y_train)
+y_pred_dt = dt.predict(X_test)
+acc_dt = accuracy_score(y_test, y_pred_dt)
+
+# 3. So sánh độ chính xác giữa Cây quyết định và KNN (Bài 1)
+print("=== 1. SO SÁNH ĐỘ CHÍNH XÁC TRÊN TẬP KIỂM TRA (TEST 30%) ===")
+print(f"- KNN (n_neighbors=5) Accuracy : {acc_knn:.4f} ({acc_knn * 100:.2f}%)")
+print(f"- Decision Tree Accuracy       : {acc_dt:.4f} ({acc_dt * 100:.2f}%)")
+print(f"- Chênh lệch (DT - KNN)        : {(acc_dt - acc_knn):+.4f} ({(acc_dt - acc_knn) * 100:+.2f}%)")
+print("\n" + "=" * 55 + "\n")
+
+# 4. In báo cáo phân loại (classification report) cho mô hình Cây quyết định
+print("=== 2. CLASSIFICATION REPORT - DECISION TREE ===")
+print(classification_report(y_test, y_pred_dt, target_names=iris.target_names))
+
+# ==========================================
+# 5. NHẬN XÉT SO SÁNH KNN VÀ CÂY QUYẾT ĐỊNH TRONG THỰC TẾ
+# ==========================================
+# - Tính dễ hiểu & giải thích (Interpretability):
+#   + Decision Tree: Rất trực quan, dễ giải thích cho người không chuyên vì hoạt động như chuỗi luật "Nếu ... thì ..." (có thể vẽ ra cây).
+#   + KNN: Khó giải thích lý do từng quyết định hơn vì chỉ dựa vào khoảng cách tới các điểm lân cận, nhạy cảm với thang đo đặc trưng nếu không chuẩn hóa.
+#
+# - Tốc độ dự đoán (Prediction Speed) & chi phí lưu trữ:
+#   + Decision Tree: Dự đoán rất nhanh (chỉ đi dọc theo các nhánh so sánh ngưỡng), mô hình gọn nhẹ sau khi huấn luyện.
+#   + KNN: Huấn luyện nhanh (chủ yếu lưu dữ liệu), nhưng khi dự đoán trên tập dữ liệu lớn sẽ chậm hơn vì phải tính khoảng cách tới nhiều mẫu huấn luyện.
+#
+# - Độ ổn định & nguy cơ Overfitting:
+#   + Decision Tree: Dễ bị overfitting nếu cây mọc quá sâu mà không giới hạn độ sâu (max_depth) hoặc tỉa nhánh, thay đổi nhỏ trên dữ liệu có thể làm đổi cấu trúc cây.
+#   + KNN: Ranh giới quyết định mượt hơn nhờ bầu chọn theo láng giềng, nhưng hiệu năng giảm nếu dữ liệu nhiều chiều (curse of dimensionality) hoặc nhiều nhiễu.
+
+
+
+# ==========================================
+# BÀI 4: QUY TRÌNH HOÀN CHỈNH - LỰA CHỌN MÔ HÌNH
+# ==========================================
+
+from sklearn.datasets import load_iris, load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+
+def evaluate_models(X_train, X_test, y_train, y_test):
+    """
+    Huấn luyện và đánh giá đồng thời 3 mô hình:
+    Logistic Regression, KNN, và Decision Tree.
+    Trả về dict chứa độ chính xác (accuracy) của từng mô hình.
+    """
+    # Chuẩn hóa dữ liệu bằng StandardScaler (fit trên Train, transform trên Train & Test)
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+
+    models = {
+        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
+        "KNN": KNeighborsClassifier(n_neighbors=5),
+        "Decision Tree": DecisionTreeClassifier(random_state=42),
+    }
+
+    results = {}
+    for name, model in models.items():
+        # Logistic Regression và KNN nhạy cảm với thang đo nên dùng dữ liệu đã chuẩn hóa
+        if name in ["Logistic Regression", "KNN"]:
+            model.fit(X_train_scaled, y_train)
+            y_pred = model.predict(X_test_scaled)
+        else:
+            model.fit(X_train, y_train)
+            y_pred = model.predict(X_test)
+
+        results[name] = accuracy_score(y_test, y_pred)
+
+    return results
+
+
+# --- 1. Thử nghiệm hàm trên tập dữ liệu 'iris' ---
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.3, random_state=42, stratify=iris.target
+)
+
+scores_iris = evaluate_models(X_train, X_test, y_train, y_test)
+best_iris_model = max(scores_iris, key=scores_iris.get)
+
+print("=== KẾT QUẢ LỰA CHỌN MÔ HÌNH TRÊN TẬP IRIS ===")
+for model_name, acc in scores_iris.items():
+    print(f"- {model_name:<20}: {acc:.4f} ({acc * 100:.2f}%)")
+print(f"=> Mô hình tốt nhất trên tập Iris: {best_iris_model} ({scores_iris[best_iris_model] * 100:.2f}%)")
+
+print("\n" + "=" * 55 + "\n")
+
+# --- 2. Thử nghiệm lại hàm trên tập 'breast_cancer' để kiểm chứng tính tái sử dụng ---
+bc = load_breast_cancer()
+X_tr_bc, X_te_bc, y_tr_bc, y_te_bc = train_test_split(
+    bc.data, bc.target, test_size=0.2, random_state=42, stratify=bc.target
+)
+
+scores_bc = evaluate_models(X_tr_bc, X_te_bc, y_tr_bc, y_te_bc)
+best_bc_model = max(scores_bc, key=scores_bc.get)
+
+print("=== KẾT QUẢ LỰA CHỌN MÔ HÌNH TRÊN TẬP BREAST CANCER ===")
+for model_name, acc in scores_bc.items():
+    print(f"- {model_name:<20}: {acc:.4f} ({acc * 100:.2f}%)")
+print(f"=> Mô hình tốt nhất trên tập Breast Cancer: {best_bc_model} ({scores_bc[best_bc_model] * 100:.2f}%)")
+
+
+
+
+
+
+
